@@ -22,24 +22,25 @@ jobs:
 
       - name: Setup Node
         uses: actions/setup-node@v4
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
         with:
           node-version: '22'
-          bun-version: latest
+          cache: 'npm'
 
-      - name: Install and Build
       - name: Install dependencies & Build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          npm install
+          npm ci
           npm run build
-          bun install
-          bun run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: './dist'
 
   deploy:
     environment:
